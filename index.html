@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Movies — Catálogo</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="brand">
+            <img src="assets/favicon.png" alt="logo" class="brand-logo" onerror="this.style.display='none'" />
+            <div>
+                <h1>API Movies</h1>
+                <p>Catálogo de películas</p>
+            </div>
+        </div>
+
+        <div class="toolbar inline">
+            <input type="search" id="movie-search" placeholder="Buscar película..." />
+            <select id="movie-filter-category">
+                <option value="">Todas las categorías</option>
+            </select>
+            <button type="button" class="btn btn-ghost fav-toggle" id="btn-fav-toggle" title="Mostrar solo mis favoritos">★ Favoritos</button>
+        </div>
+
+        <div class="user-area" id="user-area">
+            <!-- se rellena dinámicamente -->
+        </div>
+    </header>
+
+    <!-- Catálogo -->
+    <main class="container">
+        <section id="catalog-section">
+            <div id="catalog-empty" class="empty-banner hidden">
+                <h2>No hay películas para mostrar.</h2>
+                <p class="muted">Prueba con otra búsqueda o categoría.</p>
+            </div>
+            <div id="catalog" class="catalog-grid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Detalle de Película -->
+    <div class="modal" id="modal-movie" aria-hidden="true">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-content modal-large">
+            <header class="modal-header">
+                <h3 id="md-title">—</h3>
+                <button class="icon-btn" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <div class="movie-detail">
+                    <div class="md-meta">
+                        <span class="badge" id="md-category">—</span>
+                        <span class="muted" id="md-duration">—</span>
+                        <span class="muted" id="md-clasification">—</span>
+                    </div>
+                    <p class="md-description" id="md-description"></p>
+
+                    <div class="md-rating-row">
+                        <div>
+                            <div class="md-rating-big"><span id="md-avg">0.0</span> <span class="stars-inline">★</span></div>
+                            <div class="muted" id="md-rating-count">Sin votos</div>
+                        </div>
+                        <div class="md-my-rating">
+                            <div class="muted md-my-rating-label">Tu puntuación</div>
+                            <div class="stars" id="md-stars">
+                                <button class="star-btn" data-star="1">★</button>
+                                <button class="star-btn" data-star="2">★</button>
+                                <button class="star-btn" data-star="3">★</button>
+                                <button class="star-btn" data-star="4">★</button>
+                                <button class="star-btn" data-star="5">★</button>
+                            </div>
+                            <button class="btn btn-ghost btn-sm" id="md-clear-rating" style="display:none;">Quitar mi puntuación</button>
+                            <div class="muted" id="md-rating-hint">Inicia sesión para puntuar.</div>
+                        </div>
+                        <button class="fav-btn-lg" id="md-fav-btn" title="Agregar a favoritos">★</button>
+                    </div>
+
+                    <h4 class="md-section-title">Comentarios</h4>
+                    <form id="form-comment" class="comment-form">
+                        <textarea id="comment-content" rows="2" placeholder="Deja un comentario..." maxlength="1000"></textarea>
+                        <button type="submit" class="btn btn-primary">Publicar</button>
+                    </form>
+                    <div id="comment-hint" class="muted">Inicia sesión para comentar.</div>
+                    <div id="comments-list" class="comments-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Auth -->
+    <div class="modal" id="modal-auth" aria-hidden="true">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="modal-auth-title">Iniciar sesión</h3>
+                <button class="icon-btn" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-auth-tab="login">Iniciar sesión</button>
+                    <button class="auth-tab" data-auth-tab="register">Crear cuenta</button>
+                </div>
+
+                <form id="form-login" class="auth-form active">
+                    <div class="field">
+                        <label for="login-user">Usuario o correo</label>
+                        <input type="text" id="login-user" required autocomplete="username" />
+                    </div>
+                    <div class="field">
+                        <label for="login-password">Contraseña</label>
+                        <input type="password" id="login-password" required autocomplete="current-password" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                </form>
+
+                <form id="form-register" class="auth-form">
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="reg-username">Usuario</label>
+                            <input type="text" id="reg-username" minlength="3" maxlength="50" required />
+                        </div>
+                        <div class="field">
+                            <label for="reg-fullname">Nombre (opcional)</label>
+                            <input type="text" id="reg-fullname" maxlength="100" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="reg-email">Correo</label>
+                        <input type="email" id="reg-email" required />
+                    </div>
+                    <div class="field">
+                        <label for="reg-password">Contraseña</label>
+                        <input type="password" id="reg-password" minlength="6" maxlength="100" required autocomplete="new-password" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

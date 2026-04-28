@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editores / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (por si en el futuro se agrega tooling)
+node_modules/
+
+# Build / dist (por si se agrega bundler)
+dist/
+build/
